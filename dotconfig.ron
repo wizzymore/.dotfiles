@@ -89,7 +89,7 @@ DotConfig(
             to: Os(
                 macos: "%UNIX_CONFIG%/starship.toml",
                 linux: "%CONFIG%/starship.toml",
-                windows: "%HOME%/starship.toml",
+                windows: "%HOME%/.config/starship.toml",
             ),
         ),
         Location(
@@ -131,7 +131,15 @@ DotConfig(
             to: Os(
                 macos: "",
                 linux: "",
-                windows: "%DOCUMENTS%/Powershell",
+                windows: "%DOCUMENTS%/PowerShell",
+            ),
+        ),
+        Location(
+            from: "links/Powershell",
+            to: Os(
+                macos: "",
+                linux: "",
+                windows: "%DOCUMENTS%/WindowsPowerShell",
             ),
         ),
         Location(
