@@ -6,6 +6,7 @@ background-opacity = 1
 background-blur = true
 
 mouse-scroll-multiplier = precision:0.3,discrete:1
+macos-option-as-alt = left
 
 # Cool Retro CRT
 custom-shader = shaders/cool-retro-term.glsl
