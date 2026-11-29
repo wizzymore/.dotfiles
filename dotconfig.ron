@@ -164,6 +164,78 @@ DotConfig(
                 windows: "",
             ),
         ),
+        Location(
+            from: "links/kde/kwinoutputconfig.json",
+            to: Os(
+                macos: "",
+                linux: "%CONFIG%/kwinoutputconfig.json",
+                windows: "",
+            ),
+        ),
+        Location(
+            from: "links/kde/kcminputrc",
+            to: Os(
+                macos: "",
+                linux: "%CONFIG%/kcminputrc",
+                windows: "",
+            ),
+        ),
+        Location(
+            from: "links/kde/kwinrc",
+            to: Os(
+                macos: "",
+                linux: "%CONFIG%/kwinrc",
+                windows: "",
+            ),
+        ),
+        Location(
+            from: "links/kde/kdeglobals",
+            to: Os(
+                macos: "",
+                linux: "%CONFIG%/kdeglobals",
+                windows: "",
+            ),
+        ),
+        Location(
+            from: "links/kde/kglobalshortcutsrc",
+            to: Os(
+                macos: "",
+                linux: "%CONFIG%/kglobalshortcutsrc",
+                windows: "",
+            ),
+        ),
+        Location(
+            from: "links/kde/plasma-org.kde.plasma.desktop-appletsrc",
+            to: Os(
+                macos: "",
+                linux: "%CONFIG%/plasma-org.kde.plasma.desktop-appletsrc",
+                windows: "",
+            ),
+        ),
+        Location(
+            from: "links/kde/plasmashellrc",
+            to: Os(
+                macos: "",
+                linux: "%CONFIG%/plasmashellrc",
+                windows: "",
+            ),
+        ),
+        Location(
+            from: "links/kde/plasma-localerc",
+            to: Os(
+                macos: "",
+                linux: "%CONFIG%/plasma-localerc",
+                windows: "",
+            ),
+        ),
+        Location(
+            from: "links/kde/spectaclerc",
+            to: Os(
+                macos: "",
+                linux: "%CONFIG%/spectaclerc",
+                windows: "",
+            ),
+        ),
     ],
     copies: [
         Location(
