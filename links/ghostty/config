@@ -8,5 +8,4 @@ background-blur = true
 mouse-scroll-multiplier = precision:0.3,discrete:1
 macos-option-as-alt = left
 
-window-padding-x = 16
-window-padding-y = 16
+window-padding-balance = true
