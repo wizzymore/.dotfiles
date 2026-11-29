@@ -137,7 +137,7 @@ DotConfig(
             to: Os(
                 macos: "%HOME%/.claude/settings.json",
                 linux: "%HOME%/.claude/settings.json",
-                windows: "",
+                windows: "%HOME%/.claude/settings.json",
             ),
         ),
         Location(
@@ -145,7 +145,7 @@ DotConfig(
             to: Os(
                 macos: "%HOME%/.claude/statusline.sh",
                 linux: "%HOME%/.claude/statusline.sh",
-                windows: "",
+                windows: "%HOME%/.claude/statusline.sh",
             ),
         ),
         Location(
