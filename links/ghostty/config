@@ -8,8 +8,5 @@ background-blur = true
 mouse-scroll-multiplier = precision:0.3,discrete:1
 macos-option-as-alt = left
 
-# Cool Retro CRT
-custom-shader = shaders/cool-retro-term.glsl
-custom-shader-animation = true
 window-padding-x = 16
 window-padding-y = 16
