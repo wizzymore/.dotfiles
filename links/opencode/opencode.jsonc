@@ -5,6 +5,12 @@
       "hermix-ops": {
         "type": "remote",
         "url": "https://app.hermix.com/mcp/ops"
+      },
+      // Official Ploi MCP (Pro plan+). Authenticates via OAuth in the browser,
+      // so no API token lives in this file.
+      "ploi": {
+        "type": "remote",
+        "url": "https://ploi.io/api/mcp"
       }
     }
   },
