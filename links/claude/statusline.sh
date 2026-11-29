@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude Code status line: repo:branch | model | ctx % used | 5h % left | week % left
+# Claude Code status line: repo:branch | model effort | ctx % used | 5h % left | week % left
 # Pure bash (no jq) so it runs the same on macOS, Linux and Windows (Git Bash).
 # Helpers return through REPLY instead of $(...) because every subshell is a
 # slow fork under Git Bash; only cat and git run as separate processes.
@@ -34,6 +34,7 @@ unescape() {
 get "$input" current_dir "$str"; unescape; dir=$REPLY
 [ -z "$dir" ] && { get "$input" cwd "$str"; unescape; dir=$REPLY; }
 get "$input" model "$flat"; get "$REPLY" display_name "$str"; unescape; model=$REPLY
+get "$input" effort "$flat"; get "$REPLY" level "$str"; effort=$REPLY # absent if the model has no effort levels
 get "$input" context_window "$nested"; shallow "$REPLY"; get "$REPLY" used_percentage "$num"; ctx=$REPLY
 get "$input" rate_limits "$nested"; limits=$REPLY
 get "$limits" five_hour "$flat"; get "$REPLY" used_percentage "$num"; five=$REPLY
@@ -77,9 +78,20 @@ elif [ -n "$dir" ] && top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)
   git_part="$cyan${top##*/}$reset$dim:$reset$magenta$branch$reset $dim|$reset "
 fi
 
+model=${model:-Claude}
+case $effort in
+  low) ec=$'\e[34m' ;;          # blue
+  medium) ec=$'\e[32m' ;;       # green
+  high) ec=$'\e[33m' ;;         # yellow
+  xhigh) ec=$'\e[38;5;208m' ;;  # orange
+  max) ec=$'\e[1;31m' ;;        # bold red
+  *) ec=$dim ;;
+esac
+[ -n "$effort" ] && model="$model $ec$effort$reset"
+
 pct "$ctx"; ctx_s=$REPLY
 left "$five"; five_s=$REPLY
 left "$week"; week_s=$REPLY
 printf '%s%s %s|%s ctx %s %s|%s 5h %s %s|%s wk %s' \
-  "$git_part" "${model:-Claude}" "$dim" "$reset" "$ctx_s" \
+  "$git_part" "$model" "$dim" "$reset" "$ctx_s" \
   "$dim" "$reset" "$five_s" "$dim" "$reset" "$week_s"
