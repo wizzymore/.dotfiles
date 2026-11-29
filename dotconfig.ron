@@ -17,10 +17,34 @@ DotConfig(
             ),
         ),
         Location(
+            from: "links/private/ssh/config",
+            to: Os(
+                macos: "%HOME%/.ssh/config",
+                linux: "",
+                windows: "",
+            ),
+        ),
+        Location(
+            from: "links/private/ssh/keys",
+            to: Os(
+                macos: "%HOME%/.ssh/keys",
+                linux: "",
+                windows: "",
+            ),
+        ),
+        Location(
             from: "links/private/aws/config",
             to: Os(
                 macos: "%HOME%/.aws/config",
                 linux: "",
+                windows: "",
+            ),
+        ),
+        Location(
+            from: "links/private/claude/projects",
+            to: Os(
+                macos: "%HOME%/.claude/projects",
+                linux: "%HOME%/.claude/projects",
                 windows: "",
             ),
         ),
@@ -109,6 +133,22 @@ DotConfig(
             ),
         ),
         Location(
+            from: "links/claude/settings.json",
+            to: Os(
+                macos: "%HOME%/.claude/settings.json",
+                linux: "%HOME%/.claude/settings.json",
+                windows: "",
+            ),
+        ),
+        Location(
+            from: "links/claude/statusline.sh",
+            to: Os(
+                macos: "%HOME%/.claude/statusline.sh",
+                linux: "%HOME%/.claude/statusline.sh",
+                windows: "",
+            ),
+        ),
+        Location(
             from: "links/.tmux.conf",
             to: Os(
                 macos: "%HOME%/.tmux.conf",
@@ -173,6 +213,11 @@ DotConfig(
             name: "codex",
             command: "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
             check: Binary("codex"),
+        ),
+        Bash(
+            name: "claude",
+            command: "curl -fsSL https://claude.ai/install.sh | bash",
+            check: Binary("claude"),
         ),
         Bash(
             name: "bun",
