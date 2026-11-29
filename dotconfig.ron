@@ -270,7 +270,7 @@ DotConfig(
             windows: true,
         ),
         Cargo(
-            name: "exa",
+            name: "eza",
             git: None,
             windows: false,
         ),
