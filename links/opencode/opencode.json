@@ -9,6 +9,20 @@
         "--metadata",
         "INSTALL_SOURCE=aws-cli"
       ]
+    },
+    "servers": {
+      "browse": {
+        "type": "local",
+        "command": [
+          "/home/cristianbilu/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "/home/cristianbilu",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      }
     }
   }
 }
