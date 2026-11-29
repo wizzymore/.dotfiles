@@ -85,6 +85,14 @@ DotConfig(
             ),
         ),
         Location(
+            from: "links/kitty",
+            to: Os(
+                macos: "%UNIX_CONFIG%/kitty",
+                linux: "%CONFIG%/kitty",
+                windows: "",
+            ),
+        ),
+        Location(
             from: "links/nvim",
             to: Os(
                 macos: "%UNIX_CONFIG%/nvim",
