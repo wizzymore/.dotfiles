@@ -8,7 +8,6 @@ return {
         "ols",
         "codelldb",
         "stylua",
-        "gopls",
         "intelephense",
         "duster",
         "pint",
