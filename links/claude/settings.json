@@ -12,7 +12,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"C:\\Users\\crist\\.claude\\hooks\\herdr-agent-state.ps1\" session",
+            "command": "command -v powershell >/dev/null 2>&1 || exit 0; powershell -NoProfile -ExecutionPolicy Bypass -File \"C:\\Users\\crist\\.claude\\hooks\\herdr-agent-state.ps1\" session",
             "timeout": 10
           }
         ]
