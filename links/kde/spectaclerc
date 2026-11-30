@@ -1,5 +1,6 @@
 [General]
 ocrLanguages=afr
+quitAfterSaveCopyExport=true
 
 [ImageSave]
 translatedScreenshotsFolder=Screenshots
