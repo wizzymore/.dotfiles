@@ -325,9 +325,9 @@ DotConfig(
             check: Directory("%HOME%/.oh-my-zsh"),
         ),
         Bash(
-            name: "tpm",
-            command: "mkdir -p \"$HOME/.tmux/plugins\" && git clone https://github.com/tmux-plugins/tpm \"$HOME/.tmux/plugins/tpm\"",
-            check: Directory("%HOME%/.tmux/plugins/tpm"),
+            name: "tmux-plugins",
+            command: "if ! command -v tmux >/dev/null; then echo \"tmux not installed, skipping tmux plugins\"; exit 0; fi; grep -E '^[[:space:]]*set(-option)?[[:space:]]+-g[[:space:]]+@plugin[[:space:]]' \"$HOME/.tmux.conf\" | awk '{print $4}' | tr -d \"\\\"\\047\" | while read -r plugin; do dir=\"$HOME/.tmux/plugins/${plugin##*/}\"; [ -d \"$dir\" ] || git clone --quiet \"https://github.com/$plugin\" \"$dir\" || exit 1; done",
+            check: Directory("%HOME%/.tmux/plugins/tmux-continuum"),
         ),
     ],
     git_aliases: [

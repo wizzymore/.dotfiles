@@ -64,7 +64,10 @@ The optional `Brewfile` lists additional macOS tools and can be applied with
 Each shell dependency names the one target that proves it is installed, either
 `check: Binary("codex")` for a program on `PATH` or
 `check: Directory("%HOME%/.oh-my-zsh")` for a path, which may use the supported
-placeholders. The command is skipped when that target exists.
+placeholders. The command is skipped when that target exists. Dependencies run
+after links and copies, so an installer can read the configuration it needs; for
+example, the tmux plugin step installs the plugins listed in the linked
+`~/.tmux.conf`, and only when `tmux` is installed.
 
 ## Codex skills
 

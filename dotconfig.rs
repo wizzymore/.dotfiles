@@ -718,6 +718,18 @@ fn run(args: Args) -> Result<()> {
         }
     }
     let mut failures = 0;
+    // Apply links and copies first so installers can read the configuration they set up.
+    for (from, to, link) in operations {
+        let result = if link {
+            dot_link(&from, &to, args.dry_run)
+        } else {
+            copy(&from, &to, args.dry_run)
+        };
+        if let Err(e) = result {
+            error(format!("{}: {e}", to.display()));
+            failures += 1;
+        }
+    }
     for dep in config.dependencies {
         if let Err(e) = install_dependency(dep, args.dry_run) {
             error(e.to_string());
@@ -736,17 +748,6 @@ fn run(args: Args) -> Result<()> {
             args.dry_run,
         ) {
             error(e.to_string());
-            failures += 1;
-        }
-    }
-    for (from, to, link) in operations {
-        let result = if link {
-            dot_link(&from, &to, args.dry_run)
-        } else {
-            copy(&from, &to, args.dry_run)
-        };
-        if let Err(e) = result {
-            error(format!("{}: {e}", to.display()));
             failures += 1;
         }
     }
@@ -1235,5 +1236,33 @@ mod tests {
         })
         .unwrap_err();
         assert!(error.to_string().contains("Setup incomplete"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn links_are_applied_before_dependency_commands_run() {
+        let sandbox = Sandbox::new();
+        let config = sandbox.path("dotconfig.ron");
+        let destination = sandbox.path("home/.app.conf");
+        let marker = sandbox.path("marker");
+        fs::write(sandbox.path("source"), "settings").unwrap();
+        fs::write(
+            &config,
+            format!(
+                "DotConfig(dependencies: [Bash(name: \"reader\", command: \"cat {} > {}\", check: Binary(\"dotconfig-test-absent\"))], symlinks: [Location(from: \"source\", to: String({:?}))], copies: [])",
+                destination.display(),
+                marker.display(),
+                destination.display(),
+            ),
+        )
+        .unwrap();
+
+        run(Args {
+            config,
+            dry_run: false,
+            command: None,
+        })
+        .unwrap();
+        assert_eq!(fs::read_to_string(&marker).unwrap(), "settings");
     }
 }
