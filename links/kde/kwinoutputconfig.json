@@ -13,8 +13,8 @@
                 ],
                 "autoRotation": "InTabletMode",
                 "automaticBrightness": false,
-                "brightness": 0.7,
-                "colorPowerTradeoff": "PreferEfficiency",
+                "brightness": 1,
+                "colorPowerTradeoff": "PreferAccuracy",
                 "colorProfileSource": "sRGB",
                 "connectorName": "DP-2",
                 "detectedDdcCi": true,
@@ -26,6 +26,7 @@
                 "highDynamicRange": true,
                 "iccProfilePath": "",
                 "maxBitsPerColor": 0,
+                "maxPeakBrightnessOverride": 800,
                 "mode": {
                     "cvt": {
                         "clock": 2291120,
@@ -46,12 +47,12 @@
                 "overscan": 0,
                 "rgbRange": "Automatic",
                 "scale": 1.5,
-                "sdrBrightness": 276,
+                "sdrBrightness": 490,
                 "sdrGamutWideness": 0,
                 "sharpness": 0,
                 "transform": "Normal",
                 "uuid": "ef59cea5-eb41-462d-afcd-a6540a13fa6b",
-                "vrrPolicy": "Never",
+                "vrrPolicy": "Automatic",
                 "wideColorGamut": true
             }
         ],

@@ -7,5 +7,9 @@ Rows=1
 padding=4
 tiles={"layoutDirection":"horizontal","tiles":[{"width":0.25},{"width":0.5},{"width":0.25}]}
 
+[Windows_HDR]
+MaxLuminance=800
+Reference=490
+
 [Xwayland]
 Scale=1.5

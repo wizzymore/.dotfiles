@@ -1,10 +1,10 @@
 -- Hyprland default apps
 
-TERMINAL = "ghostty"
+TERMINAL = "kitty"
 FILE_MANAGER = "dolphin"
 BROWSER = "brave"
-EDITOR = "gnome-text-editor --new-window"
-CALCULATOR = "gnome-calculator"
+EDITOR = TERMINAL .. " nvim"
+CALCULATOR = "kcalc"
 
 -- Monitors
 MONITOR1 = "DP-2"

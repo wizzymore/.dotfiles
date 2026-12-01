@@ -111,3 +111,6 @@ export PATH="$PATH:$HOME/.lmstudio/bin"
 
 # opencode
 export PATH="$HOME/.opencode/bin:$PATH"
+
+# Make CLI tools (incl. Claude Code) emit clickable OSC 8 links inside tmux
+export FORCE_HYPERLINK=1
