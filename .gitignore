@@ -7,3 +7,6 @@
 vendor/
 links/Sublime/Installed Packages/
 __pycache__/
+
+# Backups left by installers (e.g. yerd)
+*.yerd.bak
