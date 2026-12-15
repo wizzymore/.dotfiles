@@ -47,6 +47,10 @@ case ":$PATH:" in
   *":$HOME/.local/share/yerd/bin:"*) ;;
   *) export PATH="$HOME/.local/share/yerd/bin:$PATH" ;;
 esac
+case ":$PATH:" in
+  *":$HOME/.yerd/bin:"*) ;;
+  *) export PATH="$HOME/.yerd/bin:$PATH" ;;
+esac
 export PHPRC="$HOME/.local/share/yerd/php-cli.ini"
 # <<< yerd PATH <<<
 
@@ -114,3 +118,6 @@ export PATH="$HOME/.opencode/bin:$PATH"
 
 # Make CLI tools (incl. Claude Code) emit clickable OSC 8 links inside tmux
 export FORCE_HYPERLINK=1
+
+# Windows Terminal supports 24-bit colour, but WSL does not inherit its COLORTERM
+export COLORTERM=truecolor

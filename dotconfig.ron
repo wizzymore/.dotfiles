@@ -157,6 +157,14 @@ DotConfig(
             ),
         ),
         Location(
+            from: "links/claude/themes/ubuntu-aubergine.json",
+            to: Os(
+                macos: "%HOME%/.claude/themes/ubuntu-aubergine.json",
+                linux: "%HOME%/.claude/themes/ubuntu-aubergine.json",
+                windows: "%HOME%/.claude/themes/ubuntu-aubergine.json",
+            ),
+        ),
+        Location(
             from: "links/.tmux.conf",
             to: Os(
                 macos: "%HOME%/.tmux.conf",
@@ -291,7 +299,7 @@ DotConfig(
         ),
         Bash(
             name: "codex",
-            command: "curl -fsSL https://chatgpt.com/codex/install.sh | sh",
+            command: "curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh",
             check: Binary("codex"),
         ),
         Bash(
