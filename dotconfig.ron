@@ -305,6 +305,15 @@ DotConfig(
             windows: true,
         ),
         Bash(
+            name: "zed",
+            command: "curl -f https://zed.dev/install.sh | sh",
+            check: Binary("zed"),
+        ),
+        Winget(
+            name: "zed",
+            id: "ZedIndustries.Zed",
+        ),
+        Bash(
             name: "claude",
             command: "curl -fsSL https://claude.ai/install.sh | bash",
             check: Binary("claude"),

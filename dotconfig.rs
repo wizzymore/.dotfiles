@@ -63,6 +63,12 @@ enum Dependency {
         command: String,
         check: Check,
     },
+    /// A Windows package installed with winget; skipped on other platforms.
+    Winget {
+        name: String,
+        /// The exact winget package identifier, such as `ZedIndustries.Zed`.
+        id: String,
+    },
 }
 
 /// How a shell dependency decides whether it is already installed. Exactly
@@ -862,6 +868,32 @@ fn install_dependency(dep: Dependency, dry_run: bool) -> Result<()> {
                 dry_run,
             )
         }
+        Dependency::Winget { name, id } => {
+            if !cfg!(windows) {
+                return Ok(());
+            }
+            // `winget list` succeeds only when the package is installed.
+            let installed = Command::new("winget")
+                .args(["list", "--id", &id, "--exact"])
+                .args(["--accept-source-agreements", "--disable-interactivity"])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status()
+                .map_err(|e| format!("Cannot run winget for {name}: {e}"))?
+                .success();
+            if installed {
+                info(format!("Dependency {name} already installed, skipping"));
+                return Ok(());
+            }
+            run_command(
+                Command::new("winget")
+                    .args(["install", "--id", &id, "--exact", "--silent"])
+                    .args(["--accept-package-agreements", "--accept-source-agreements"])
+                    .arg("--disable-interactivity"),
+                dry_run,
+            )
+        }
     }
 }
 
@@ -1427,6 +1459,27 @@ mod tests {
         assert_eq!(quote_windows_arg(r"C:\My Files\"), r#""C:\My Files\\""#);
         assert_eq!(quote_windows_arg(r#"say "hi""#), r#""say \"hi\"""#);
         assert_eq!(quote_windows_arg(r#"a\"b c"#), r#""a\\\"b c""#);
+    }
+
+    #[test]
+    fn winget_dependency_parses_and_is_skipped_off_windows() {
+        let config: DotConfig = ron::from_str(
+            r#"DotConfig(symlinks: [], copies: [], dependencies: [
+                Winget(name: "zed", id: "ZedIndustries.Zed"),
+            ])"#,
+        )
+        .unwrap();
+        let [Dependency::Winget { name, id }] = config.dependencies.as_slice() else {
+            panic!("expected one winget dependency");
+        };
+        assert_eq!((name.as_str(), id.as_str()), ("zed", "ZedIndustries.Zed"));
+        if !cfg!(windows) {
+            let dep = Dependency::Winget {
+                name: "zed".into(),
+                id: "Missing.Package".into(),
+            };
+            install_dependency(dep, false).unwrap();
+        }
     }
 
     #[test]
