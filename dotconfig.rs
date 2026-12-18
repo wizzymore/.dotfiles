@@ -12,9 +12,13 @@ const DEFAULT_CONFIG: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/dotconfig.ron
 
 #[derive(Debug, Deserialize, Serialize)]
 enum OsOrString {
+    /// Per-platform destinations; an omitted or empty one skips that platform.
     Os {
+        #[serde(default, skip_serializing_if = "String::is_empty")]
         macos: String,
+        #[serde(default, skip_serializing_if = "String::is_empty")]
         linux: String,
+        #[serde(default, skip_serializing_if = "String::is_empty")]
         windows: String,
     },
     String(String),
@@ -49,13 +53,17 @@ fn yes() -> bool {
     true
 }
 
+fn is_true(value: &bool) -> bool {
+    *value
+}
+
 #[derive(Debug, Deserialize, Serialize)]
 enum Dependency {
     Cargo {
         name: String,
-        #[serde(default)]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         git: Option<String>,
-        #[serde(default = "yes")]
+        #[serde(default = "yes", skip_serializing_if = "is_true")]
         windows: bool,
     },
     Bash {
@@ -86,10 +94,10 @@ struct DotConfig {
     symlinks: Vec<Location>,
     copies: Vec<Location>,
     /// Font directories, copied like `copies` and registered for the user on Windows.
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     fonts: Vec<Location>,
     dependencies: Vec<Dependency>,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     git_aliases: Vec<GitAlias>,
 }
 
@@ -1487,6 +1495,37 @@ mod tests {
         let config: DotConfig =
             ron::from_str("DotConfig(symlinks: [], copies: [], dependencies: [])").unwrap();
         assert!(config.fonts.is_empty());
+    }
+
+    #[test]
+    fn default_options_are_omitted_and_restored() {
+        let config: DotConfig = ron::from_str(
+            r#"DotConfig(
+                symlinks: [Location(from: "links/a", to: Os(linux: "%CONFIG%/a"))],
+                copies: [],
+                dependencies: [Cargo(name: "just"), Cargo(name: "eza", windows: false)],
+            )"#,
+        )
+        .unwrap();
+        let OsOrString::Os { macos, windows, .. } = &config.symlinks[0].to else {
+            panic!("expected per-platform destinations");
+        };
+        assert!(macos.is_empty() && windows.is_empty());
+        let Dependency::Cargo { git, windows, .. } = &config.dependencies[0] else {
+            panic!("expected a cargo dependency");
+        };
+        assert!(git.is_none() && *windows);
+
+        let saved = ron::ser::to_string_pretty(
+            &config,
+            ron::ser::PrettyConfig::default().struct_names(true),
+        )
+        .unwrap();
+        for omitted in ["macos", "git", "windows: true", "fonts", "git_aliases"] {
+            assert!(!saved.contains(omitted), "{omitted} in {saved}");
+        }
+        assert!(saved.contains("windows: false"));
+        assert!(ron::from_str::<DotConfig>(&saved).is_ok());
     }
 
     #[test]

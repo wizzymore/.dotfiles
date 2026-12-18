@@ -4,40 +4,30 @@ DotConfig(
             from: "links/private/intelephense",
             to: Os(
                 macos: "%HOME%/intelephense",
-                linux: "",
-                windows: "",
             ),
         ),
         Location(
             from: "links/private/secrets.zsh",
             to: Os(
                 macos: "%HOME%/.secrets.zsh",
-                linux: "",
-                windows: "",
             ),
         ),
         Location(
             from: "links/private/ssh/config",
             to: Os(
                 macos: "%HOME%/.ssh/config",
-                linux: "",
-                windows: "",
             ),
         ),
         Location(
             from: "links/private/ssh/keys",
             to: Os(
                 macos: "%HOME%/.ssh/keys",
-                linux: "",
-                windows: "",
             ),
         ),
         Location(
             from: "links/private/aws/config",
             to: Os(
                 macos: "%HOME%/.aws/config",
-                linux: "",
-                windows: "",
             ),
         ),
         Location(
@@ -45,7 +35,6 @@ DotConfig(
             to: Os(
                 macos: "%HOME%/.claude/projects",
                 linux: "%HOME%/.claude/projects",
-                windows: "",
             ),
         ),
         Location(
@@ -53,7 +42,6 @@ DotConfig(
             to: Os(
                 macos: "%HOME%/.zshrc",
                 linux: "%HOME%/.zshrc",
-                windows: "",
             ),
         ),
         Location(
@@ -73,7 +61,6 @@ DotConfig(
             to: Os(
                 macos: "%UNIX_CONFIG%/ghostty",
                 linux: "%UNIX_CONFIG%/ghostty",
-                windows: "",
             ),
         ),
         Location(
@@ -81,7 +68,6 @@ DotConfig(
             to: Os(
                 macos: "%UNIX_CONFIG%/kitty",
                 linux: "%CONFIG%/kitty",
-                windows: "",
             ),
         ),
         Location(
@@ -97,7 +83,6 @@ DotConfig(
             to: Os(
                 macos: "%HOME%/Library/Application Support/Sublime Text/Packages/User",
                 linux: "%CONFIG%/sublime-text/Packages/User",
-                windows: "",
             ),
         ),
         Location(
@@ -111,17 +96,13 @@ DotConfig(
         Location(
             from: "links/hypr",
             to: Os(
-                macos: "",
                 linux: "%CONFIG%/hypr",
-                windows: "",
             ),
         ),
         Location(
             from: "links/noctalia",
             to: Os(
-                macos: "",
                 linux: "%CONFIG%/noctalia",
-                windows: "",
             ),
         ),
         Location(
@@ -129,7 +110,6 @@ DotConfig(
             to: Os(
                 macos: "%HOME%/.codex/skills",
                 linux: "%HOME%/.codex/skills",
-                windows: "",
             ),
         ),
         Location(
@@ -161,79 +141,60 @@ DotConfig(
             to: Os(
                 macos: "%HOME%/.tmux.conf",
                 linux: "%HOME%/.tmux.conf",
-                windows: "",
             ),
         ),
         Location(
             from: "links/kde/kwinoutputconfig.json",
             to: Os(
-                macos: "",
                 linux: "%CONFIG%/kwinoutputconfig.json",
-                windows: "",
             ),
         ),
         Location(
             from: "links/kde/kcminputrc",
             to: Os(
-                macos: "",
                 linux: "%CONFIG%/kcminputrc",
-                windows: "",
             ),
         ),
         Location(
             from: "links/kde/kwinrc",
             to: Os(
-                macos: "",
                 linux: "%CONFIG%/kwinrc",
-                windows: "",
             ),
         ),
         Location(
             from: "links/kde/kdeglobals",
             to: Os(
-                macos: "",
                 linux: "%CONFIG%/kdeglobals",
-                windows: "",
             ),
         ),
         Location(
             from: "links/kde/kglobalshortcutsrc",
             to: Os(
-                macos: "",
                 linux: "%CONFIG%/kglobalshortcutsrc",
-                windows: "",
             ),
         ),
         Location(
             from: "links/kde/plasma-org.kde.plasma.desktop-appletsrc",
             to: Os(
-                macos: "",
                 linux: "%CONFIG%/plasma-org.kde.plasma.desktop-appletsrc",
-                windows: "",
             ),
         ),
         Location(
             from: "links/kde/plasmashellrc",
             to: Os(
-                macos: "",
                 linux: "%CONFIG%/plasmashellrc",
-                windows: "",
             ),
         ),
         Location(
             from: "links/kde/plasma-localerc",
             to: Os(
-                macos: "",
                 linux: "%CONFIG%/plasma-localerc",
-                windows: "",
             ),
         ),
         Location(
             from: "links/kde/spectaclerc",
             to: Os(
-                macos: "",
                 linux: "%CONFIG%/spectaclerc",
-                windows: "",
             ),
         ),
     ],
@@ -241,16 +202,12 @@ DotConfig(
         Location(
             from: "links/Powershell",
             to: Os(
-                macos: "",
-                linux: "",
                 windows: "%DOCUMENTS%/PowerShell",
             ),
         ),
         Location(
             from: "links/Powershell",
             to: Os(
-                macos: "",
-                linux: "",
                 windows: "%DOCUMENTS%/WindowsPowerShell",
             ),
         ),
@@ -268,33 +225,22 @@ DotConfig(
     dependencies: [
         Cargo(
             name: "starship",
-            git: None,
-            windows: true,
         ),
         Cargo(
             name: "eza",
-            git: None,
             windows: false,
         ),
         Cargo(
             name: "ripgrep",
-            git: None,
-            windows: true,
         ),
         Cargo(
             name: "ru",
-            git: None,
-            windows: true,
         ),
         Cargo(
             name: "cargo-update",
-            git: None,
-            windows: true,
         ),
         Cargo(
             name: "just",
-            git: None,
-            windows: true,
         ),
         Bash(
             name: "zed",
