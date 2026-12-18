@@ -17,9 +17,6 @@ export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
 if [[ `uname` == Darwin ]]; then
-  # Sublime Text
-  export PATH="$PATH:/Applications/Sublime Text.app/Contents/SharedSupport/bin"
-
   export PATH="/usr/local/share/dotnet:$PATH"
 
   # MacOS 27 beta crash fix for php

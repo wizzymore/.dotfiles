@@ -72,13 +72,6 @@ DotConfig(
             ),
         ),
         Location(
-            from: "links/Sublime/User",
-            to: Os(
-                macos: "%HOME%/Library/Application Support/Sublime Text/Packages/User",
-                linux: "%CONFIG%/sublime-text/Packages/User",
-            ),
-        ),
-        Location(
             from: "links/starship/starship.toml",
             to: Os(
                 macos: "%UNIX_CONFIG%/starship.toml",
