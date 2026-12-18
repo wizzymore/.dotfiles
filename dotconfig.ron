@@ -262,6 +262,8 @@ DotConfig(
                 windows: "%DOCUMENTS%/WindowsPowerShell",
             ),
         ),
+    ],
+    fonts: [
         Location(
             from: "links/fonts",
             to: Os(

@@ -79,6 +79,9 @@ enum Check {
 struct DotConfig {
     symlinks: Vec<Location>,
     copies: Vec<Location>,
+    /// Font directories, copied like `copies` and registered for the user on Windows.
+    #[serde(default)]
+    fonts: Vec<Location>,
     dependencies: Vec<Dependency>,
     #[serde(default)]
     git_aliases: Vec<GitAlias>,
@@ -104,6 +107,10 @@ struct Args {
     /// Preview actions without installing dependencies or changing files.
     #[arg(long, global = true)]
     dry_run: bool,
+
+    /// Set by the Windows self-elevation relaunch: the log the original terminal streams.
+    #[arg(long, global = true, hide = true, value_name = "PATH")]
+    elevated_log: Option<PathBuf>,
 
     /// Run a specific operation instead of installing the full configuration.
     #[command(subcommand)]
@@ -594,6 +601,182 @@ fn copy(from: &Path, to: &Path, dry_run: bool) -> Result<()> {
     Ok(())
 }
 
+/// Per-user font registrations for the font files copied from `from` into
+/// `to`, as (registry value name, installed path) pairs. Web fonts are skipped
+/// because Windows cannot install them.
+fn font_registrations(from: &Path, to: &Path) -> Result<Vec<(String, PathBuf)>> {
+    let mut fonts = Vec::new();
+    for entry in fs::read_dir(from)? {
+        let path = entry?.path();
+        if !path.is_file() {
+            continue;
+        }
+        let kind = match path
+            .extension()
+            .and_then(|e| e.to_str())
+            .map(str::to_ascii_lowercase)
+            .as_deref()
+        {
+            Some("ttf" | "ttc") => "TrueType",
+            Some("otf" | "otc") => "OpenType",
+            _ => continue,
+        };
+        let (Some(stem), Some(name)) = (path.file_stem(), path.file_name()) else {
+            continue;
+        };
+        fonts.push((
+            format!("{} ({kind})", stem.to_string_lossy()),
+            to.join(name),
+        ));
+    }
+    fonts.sort();
+    Ok(fonts)
+}
+
+/// Copy fonts into place and, on Windows, register them for the current user
+/// so they load without administrator rights or signing out.
+fn install_fonts(from: &Path, to: &Path, dry_run: bool) -> Result<()> {
+    copy(from, to, dry_run)?;
+    if !cfg!(windows) || !from.is_dir() {
+        return Ok(());
+    }
+    // Rebuild the path so placeholders like `%DATA_LOCAL%/...` use native separators.
+    let to: PathBuf = to.components().collect();
+    let mut changed = false;
+    for (name, path) in font_registrations(from, &to)? {
+        if windows_fonts::registered_path(&name).as_deref() == Some(path.as_os_str()) {
+            continue;
+        }
+        info(format!(
+            "{} font {name}",
+            if dry_run {
+                "Would register"
+            } else {
+                "Registering"
+            }
+        ));
+        if !dry_run {
+            windows_fonts::register(&name, &path)?;
+            changed = true;
+        }
+    }
+    if changed {
+        windows_fonts::notify_font_change();
+    }
+    Ok(())
+}
+
+#[cfg(windows)]
+mod windows_fonts {
+    use std::{
+        ffi::{OsStr, OsString},
+        os::windows::ffi::{OsStrExt, OsStringExt},
+        path::Path,
+        ptr,
+    };
+    use windows_sys::Win32::{
+        Foundation::{ERROR_SUCCESS, LPARAM, WPARAM},
+        Graphics::Gdi::AddFontResourceW,
+        System::Registry::{
+            HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegGetValueW, RegSetKeyValueW,
+        },
+        UI::WindowsAndMessaging::{
+            HWND_BROADCAST, SMTO_ABORTIFHUNG, SendMessageTimeoutW, WM_FONTCHANGE,
+        },
+    };
+
+    const FONTS_KEY: &str = r"Software\Microsoft\Windows NT\CurrentVersion\Fonts";
+
+    fn wide(s: &OsStr) -> Vec<u16> {
+        s.encode_wide().chain(Some(0)).collect()
+    }
+
+    pub fn registered_path(name: &str) -> Option<OsString> {
+        let key = wide(OsStr::new(FONTS_KEY));
+        let value = wide(OsStr::new(name));
+        let mut buffer = vec![0u16; 1024];
+        let mut size = (buffer.len() * 2) as u32;
+        // SAFETY: all strings are NUL-terminated and the buffer size is in bytes.
+        let status = unsafe {
+            RegGetValueW(
+                HKEY_CURRENT_USER,
+                key.as_ptr(),
+                value.as_ptr(),
+                RRF_RT_REG_SZ,
+                ptr::null_mut(),
+                buffer.as_mut_ptr().cast(),
+                &mut size,
+            )
+        };
+        if status != ERROR_SUCCESS {
+            return None;
+        }
+        buffer.truncate(size as usize / 2);
+        while buffer.last() == Some(&0) {
+            buffer.pop();
+        }
+        Some(OsString::from_wide(&buffer))
+    }
+
+    pub fn register(name: &str, path: &Path) -> super::Result<()> {
+        let key = wide(OsStr::new(FONTS_KEY));
+        let value = wide(OsStr::new(name));
+        let data = wide(path.as_os_str());
+        // SAFETY: all strings are NUL-terminated and the data size is in bytes.
+        let status = unsafe {
+            RegSetKeyValueW(
+                HKEY_CURRENT_USER,
+                key.as_ptr(),
+                value.as_ptr(),
+                REG_SZ,
+                data.as_ptr().cast(),
+                (data.len() * 2) as u32,
+            )
+        };
+        if status != ERROR_SUCCESS {
+            return Err(format!("Cannot register font {name}: error {status}").into());
+        }
+        // Load the font into this session; the registry entry covers later sign-ins.
+        // SAFETY: the path is NUL-terminated.
+        if unsafe { AddFontResourceW(data.as_ptr()) } == 0 {
+            return Err(format!("Cannot load font {}", path.display()).into());
+        }
+        Ok(())
+    }
+
+    /// Tell running applications that the installed fonts changed.
+    pub fn notify_font_change() {
+        let mut result = 0;
+        // SAFETY: broadcasting WM_FONTCHANGE takes no pointers.
+        unsafe {
+            SendMessageTimeoutW(
+                HWND_BROADCAST,
+                WM_FONTCHANGE,
+                0 as WPARAM,
+                0 as LPARAM,
+                SMTO_ABORTIFHUNG,
+                1000,
+                &mut result,
+            );
+        }
+    }
+}
+
+#[cfg(not(windows))]
+mod windows_fonts {
+    use std::{ffi::OsString, path::Path};
+
+    pub fn registered_path(_name: &str) -> Option<OsString> {
+        None
+    }
+
+    pub fn register(_name: &str, _path: &Path) -> super::Result<()> {
+        Ok(())
+    }
+
+    pub fn notify_font_change() {}
+}
+
 /// Render a command the way it would be typed in a shell, quoting only the
 /// arguments that need it.
 fn format_command(command: &Command) -> String {
@@ -682,6 +865,13 @@ fn install_dependency(dep: Dependency, dry_run: bool) -> Result<()> {
     }
 }
 
+#[derive(Clone, Copy)]
+enum Action {
+    Link,
+    Copy,
+    Fonts,
+}
+
 fn run(args: Args) -> Result<()> {
     let config_path = fs::canonicalize(args.config)?;
     let root = config_path
@@ -693,7 +883,11 @@ fn run(args: Args) -> Result<()> {
     let config: DotConfig = ron::from_str(&fs::read_to_string(&config_path)?)?;
     // Resolve and check all configured sources before running installers or writing files.
     let mut operations = Vec::new();
-    for (locations, link) in [(config.symlinks, true), (config.copies, false)] {
+    for (locations, action) in [
+        (config.symlinks, Action::Link),
+        (config.copies, Action::Copy),
+        (config.fonts, Action::Fonts),
+    ] {
         for location in locations {
             let destination = format_location(&location)?;
             if destination.is_empty() {
@@ -714,16 +908,16 @@ fn run(args: Args) -> Result<()> {
             if operations.iter().any(|(_, existing, _)| existing == &to) {
                 return Err(format!("Duplicate destination: {}", to.display()).into());
             }
-            operations.push((from, to, link));
+            operations.push((from, to, action));
         }
     }
     let mut failures = 0;
     // Apply links and copies first so installers can read the configuration they set up.
-    for (from, to, link) in operations {
-        let result = if link {
-            dot_link(&from, &to, args.dry_run)
-        } else {
-            copy(&from, &to, args.dry_run)
+    for (from, to, action) in operations {
+        let result = match action {
+            Action::Link => dot_link(&from, &to, args.dry_run),
+            Action::Copy => copy(&from, &to, args.dry_run),
+            Action::Fonts => install_fonts(&from, &to, args.dry_run),
         };
         if let Err(e) = result {
             error(format!("{}: {e}", to.display()));
@@ -762,8 +956,208 @@ fn run(args: Args) -> Result<()> {
     Ok(())
 }
 
+/// Quote one argument for a Windows command line so `CommandLineToArgvW`
+/// and the Rust runtime parse it back unchanged.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn quote_windows_arg(arg: &str) -> String {
+    if !arg.is_empty() && !arg.contains([' ', '\t', '\n', '\x0b', '"']) {
+        return arg.to_string();
+    }
+    let mut quoted = String::from('"');
+    let mut backslashes = 0;
+    for c in arg.chars() {
+        match c {
+            '\\' => backslashes += 1,
+            '"' => {
+                quoted.extend(std::iter::repeat_n('\\', backslashes * 2 + 1));
+                quoted.push('"');
+                backslashes = 0;
+            }
+            _ => {
+                quoted.extend(std::iter::repeat_n('\\', backslashes));
+                quoted.push(c);
+                backslashes = 0;
+            }
+        }
+    }
+    quoted.extend(std::iter::repeat_n('\\', backslashes * 2));
+    quoted.push('"');
+    quoted
+}
+
+#[cfg(windows)]
+mod elevation {
+    use std::{
+        ffi::OsStr,
+        fs::{File, OpenOptions},
+        io::{self, Write},
+        mem,
+        os::windows::{ffi::OsStrExt, io::IntoRawHandle},
+        path::Path,
+        ptr,
+    };
+    use windows_sys::Win32::{
+        Foundation::{CloseHandle, HANDLE, WAIT_OBJECT_0},
+        Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation},
+        System::{
+            Console::{STD_ERROR_HANDLE, STD_OUTPUT_HANDLE, SetStdHandle},
+            Threading::{
+                GetCurrentProcess, GetExitCodeProcess, OpenProcessToken, WaitForSingleObject,
+            },
+        },
+        UI::{
+            Shell::{
+                SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW, ShellExecuteExW,
+            },
+            WindowsAndMessaging::SW_HIDE,
+        },
+    };
+
+    fn wide(s: &OsStr) -> Vec<u16> {
+        s.encode_wide().chain(Some(0)).collect()
+    }
+
+    pub fn is_elevated() -> bool {
+        let mut token: HANDLE = ptr::null_mut();
+        // SAFETY: the token handle is closed below and the output buffer has the
+        // size passed to GetTokenInformation.
+        unsafe {
+            if OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) == 0 {
+                return false;
+            }
+            let mut elevation = TOKEN_ELEVATION { TokenIsElevated: 0 };
+            let mut size = 0;
+            let ok = GetTokenInformation(
+                token,
+                TokenElevation,
+                (&mut elevation as *mut TOKEN_ELEVATION).cast(),
+                mem::size_of::<TOKEN_ELEVATION>() as u32,
+                &mut size,
+            );
+            CloseHandle(token);
+            ok != 0 && elevation.TokenIsElevated != 0
+        }
+    }
+
+    /// In the elevated process: send stdout and stderr, including those of child
+    /// commands and any panic message, to the log the original process streams.
+    pub fn redirect_output(log: &Path) -> io::Result<()> {
+        let file = OpenOptions::new().append(true).open(log)?;
+        // The handle stays open for the life of the process.
+        let handle = file.into_raw_handle() as HANDLE;
+        // SAFETY: the handle is valid and never closed.
+        unsafe {
+            if SetStdHandle(STD_OUTPUT_HANDLE, handle) == 0
+                || SetStdHandle(STD_ERROR_HANDLE, handle) == 0
+            {
+                return Err(io::Error::last_os_error());
+            }
+        }
+        Ok(())
+    }
+
+    /// Start this executable again as administrator through the UAC prompt, in a
+    /// hidden window, print its log here as it runs, and return its exit code.
+    pub fn relaunch(parameters: &str, log: &Path) -> super::Result<u32> {
+        let exe = std::env::current_exe()?;
+        let dir = std::env::current_dir()?;
+        let mut reader = File::open(log)?;
+        let verb = wide(OsStr::new("runas"));
+        let file = wide(exe.as_os_str());
+        let parameters = wide(OsStr::new(parameters));
+        let dir = wide(dir.as_os_str());
+        // SAFETY: SHELLEXECUTEINFOW is plain data; zeroed is its documented default.
+        let mut info: SHELLEXECUTEINFOW = unsafe { mem::zeroed() };
+        info.cbSize = mem::size_of::<SHELLEXECUTEINFOW>() as u32;
+        info.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC;
+        info.lpVerb = verb.as_ptr();
+        info.lpFile = file.as_ptr();
+        info.lpParameters = parameters.as_ptr();
+        info.lpDirectory = dir.as_ptr();
+        info.nShow = SW_HIDE;
+        // SAFETY: every string outlives the call and is NUL-terminated.
+        if unsafe { ShellExecuteExW(&mut info) } == 0 {
+            return Err(format!("Cannot elevate dotconfig: {}", io::Error::last_os_error()).into());
+        }
+        if info.hProcess.is_null() {
+            return Err("Elevated dotconfig did not start".into());
+        }
+        let mut stdout = io::stdout();
+        loop {
+            // SAFETY: hProcess is a valid process handle until closed below.
+            let finished = unsafe { WaitForSingleObject(info.hProcess, 200) } == WAIT_OBJECT_0;
+            // Reading to the current end of the log; later reads continue from there.
+            io::copy(&mut reader, &mut stdout)?;
+            stdout.flush()?;
+            if finished {
+                break;
+            }
+        }
+        let mut code = 1;
+        // SAFETY: hProcess is valid and closed exactly once.
+        unsafe {
+            GetExitCodeProcess(info.hProcess, &mut code);
+            CloseHandle(info.hProcess);
+        }
+        Ok(code)
+    }
+}
+
+/// On Windows, rerun as administrator when setup will change the machine.
+/// Returns the elevated run's exit code, or `None` to continue in this process.
+#[cfg(windows)]
+fn elevate_if_needed(args: &Args) -> Option<ExitCode> {
+    if args.dry_run || args.elevated_log.is_some() || elevation::is_elevated() {
+        return None;
+    }
+    let log = std::env::temp_dir().join(format!("dotconfig-elevated-{}.log", std::process::id()));
+    let result = (|| -> Result<u32> {
+        fs::File::create(&log)?;
+        let mut parameters: Vec<String> = std::env::args_os()
+            .skip(1)
+            .map(|a| quote_windows_arg(&a.to_string_lossy()))
+            .collect();
+        parameters.push("--elevated-log".into());
+        parameters.push(quote_windows_arg(&log.to_string_lossy()));
+        info("Requesting administrator rights");
+        elevation::relaunch(&parameters.join(" "), &log)
+    })();
+    let _ = fs::remove_file(&log);
+    match result {
+        Ok(0) => Some(ExitCode::SUCCESS),
+        Ok(code) => {
+            error(format!(
+                "Elevated dotconfig failed with exit code {code:#x}"
+            ));
+            Some(ExitCode::FAILURE)
+        }
+        Err(e) => {
+            error(e.to_string());
+            Some(ExitCode::FAILURE)
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn elevate_if_needed(_args: &Args) -> Option<ExitCode> {
+    None
+}
+
 fn main() -> ExitCode {
-    match run(Args::parse()) {
+    let args = Args::parse();
+    if let Some(code) = elevate_if_needed(&args) {
+        return code;
+    }
+    #[cfg(windows)]
+    if let Some(log) = &args.elevated_log {
+        // The original terminal shows this log, so keep its colours.
+        colored::control::set_override(true);
+        if let Err(e) = elevation::redirect_output(log) {
+            error(format!("Cannot write to {}: {e}", log.display()));
+            return ExitCode::FAILURE;
+        }
+    }
+    match run(args) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             error(e.to_string());
@@ -1005,6 +1399,44 @@ mod tests {
     }
 
     #[test]
+    fn font_registrations_name_installable_fonts_by_their_installed_path() {
+        let s = Sandbox::new();
+        let source = s.path("fonts");
+        let target = s.path("installed");
+        fs::create_dir_all(source.join("nested")).unwrap();
+        for name in ["Mono-Bold.ttf", "Sans.OTF", "Web.woff2", "README"] {
+            fs::write(source.join(name), "font").unwrap();
+        }
+        assert_eq!(
+            font_registrations(&source, &target).unwrap(),
+            vec![
+                (
+                    "Mono-Bold (TrueType)".to_string(),
+                    target.join("Mono-Bold.ttf")
+                ),
+                ("Sans (OpenType)".to_string(), target.join("Sans.OTF")),
+            ]
+        );
+    }
+
+    #[test]
+    fn windows_args_are_quoted_only_when_needed() {
+        assert_eq!(quote_windows_arg("--dry-run"), "--dry-run");
+        assert_eq!(quote_windows_arg(r"C:\a\b"), r"C:\a\b");
+        assert_eq!(quote_windows_arg(""), r#""""#);
+        assert_eq!(quote_windows_arg(r"C:\My Files\"), r#""C:\My Files\\""#);
+        assert_eq!(quote_windows_arg(r#"say "hi""#), r#""say \"hi\"""#);
+        assert_eq!(quote_windows_arg(r#"a\"b c"#), r#""a\\\"b c""#);
+    }
+
+    #[test]
+    fn config_without_fonts_section_still_parses() {
+        let config: DotConfig =
+            ron::from_str("DotConfig(symlinks: [], copies: [], dependencies: [])").unwrap();
+        assert!(config.fonts.is_empty());
+    }
+
+    #[test]
     fn dry_run_does_not_write_or_execute_commands() {
         let s = Sandbox::new();
         let source = s.path("source");
@@ -1181,6 +1613,7 @@ mod tests {
         run(Args {
             config,
             dry_run: false,
+            elevated_log: None,
             command: None,
         })
         .unwrap();
@@ -1210,6 +1643,7 @@ mod tests {
         let error = run(Args {
             config,
             dry_run: false,
+            elevated_log: None,
             command: None,
         })
         .unwrap_err();
@@ -1232,6 +1666,7 @@ mod tests {
         let error = run(Args {
             config,
             dry_run: false,
+            elevated_log: None,
             command: None,
         })
         .unwrap_err();
@@ -1260,6 +1695,7 @@ mod tests {
         run(Args {
             config,
             dry_run: false,
+            elevated_log: None,
             command: None,
         })
         .unwrap();

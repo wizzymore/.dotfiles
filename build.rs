@@ -4,7 +4,7 @@ fn main() {
         use embed_manifest::{embed_manifest, new_manifest};
 
         let manifest = new_manifest("Dotconfig")
-            .requested_execution_level(embed_manifest::manifest::ExecutionLevel::HighestAvailable);
+            .requested_execution_level(embed_manifest::manifest::ExecutionLevel::AsInvoker);
         embed_manifest(manifest).expect("unable to embed manifest");
     }
     println!("cargo:rerun-if-changed=build.rs");

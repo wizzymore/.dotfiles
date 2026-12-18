@@ -154,6 +154,7 @@ dependencies = [
  "ron",
  "serde",
  "which",
+ "windows-sys",
 ]
 
 [[package]]
