@@ -10,24 +10,14 @@ DotConfig(
             from: "links/private/secrets.zsh",
             to: Os(
                 macos: "%HOME%/.secrets.zsh",
+                linux: "%HOME%/.secrets.zsh",
             ),
         ),
         Location(
             from: "links/private/ssh/config",
             to: Os(
                 macos: "%HOME%/.ssh/config",
-            ),
-        ),
-        Location(
-            from: "links/private/ssh/keys",
-            to: Os(
-                macos: "%HOME%/.ssh/keys",
-            ),
-        ),
-        Location(
-            from: "links/private/aws/config",
-            to: Os(
-                macos: "%HOME%/.aws/config",
+                linux: "%HOME%/.ssh/config",
             ),
         ),
         Location(
