@@ -272,18 +272,36 @@ DotConfig(
             check: Directory("%HOME%/.tmux/plugins/tmux-continuum"),
         ),
     ],
-    git_aliases: [
-        GitAlias(
-            name: "st",
-            command: "status",
+    commands: [
+        Command(
+            program: "git",
+            args: [
+                "config",
+                "--global",
+                "--replace-all",
+                "alias.st",
+                "status",
+            ],
         ),
-        GitAlias(
-            name: "co",
-            command: "checkout",
+        Command(
+            program: "git",
+            args: [
+                "config",
+                "--global",
+                "--replace-all",
+                "alias.co",
+                "checkout",
+            ],
         ),
-        GitAlias(
-            name: "ci",
-            command: "commit",
+        Command(
+            program: "git",
+            args: [
+                "config",
+                "--global",
+                "--replace-all",
+                "alias.ci",
+                "commit",
+            ],
         ),
     ],
 )

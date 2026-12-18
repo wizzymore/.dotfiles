@@ -90,6 +90,7 @@ enum Check {
 }
 
 #[derive(Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 struct DotConfig {
     symlinks: Vec<Location>,
     copies: Vec<Location>,
@@ -97,14 +98,30 @@ struct DotConfig {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     fonts: Vec<Location>,
     dependencies: Vec<Dependency>,
+    /// Programs run after dependencies are installed, such as `git config`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    git_aliases: Vec<GitAlias>,
+    commands: Vec<ProgramCommand>,
 }
 
+/// A program run directly with its arguments, without a shell.
 #[derive(Debug, Deserialize, Serialize)]
-struct GitAlias {
-    name: String,
-    command: String,
+#[serde(rename = "Command")]
+struct ProgramCommand {
+    program: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    args: Vec<String>,
+}
+
+/// Run each configured command in order and return how many failed.
+fn run_commands(commands: Vec<ProgramCommand>, dry_run: bool) -> usize {
+    let mut failures = 0;
+    for command in commands {
+        if let Err(e) = run_command(Command::new(&command.program).args(&command.args), dry_run) {
+            error(format!("{}: {e}", command.program));
+            failures += 1;
+        }
+    }
+    failures
 }
 
 #[derive(Debug, Parser)]
@@ -970,21 +987,7 @@ fn run(args: Args) -> Result<()> {
             failures += 1;
         }
     }
-    for alias in config.git_aliases {
-        let key = format!("alias.{}", alias.name);
-        if let Err(e) = run_command(
-            Command::new("git")
-                .arg("config")
-                .arg("--global")
-                .arg("--replace-all")
-                .arg(key)
-                .arg(alias.command),
-            args.dry_run,
-        ) {
-            error(e.to_string());
-            failures += 1;
-        }
-    }
+    failures += run_commands(config.commands, args.dry_run);
     if failures != 0 {
         return Err(format!("Setup incomplete: {failures} operation(s) failed").into());
     }
@@ -1521,11 +1524,54 @@ mod tests {
             ron::ser::PrettyConfig::default().struct_names(true),
         )
         .unwrap();
-        for omitted in ["macos", "git", "windows: true", "fonts", "git_aliases"] {
+        for omitted in ["macos", "git", "windows: true", "fonts", "commands"] {
             assert!(!saved.contains(omitted), "{omitted} in {saved}");
         }
         assert!(saved.contains("windows: false"));
         assert!(ron::from_str::<DotConfig>(&saved).is_ok());
+    }
+
+    #[test]
+    fn commands_parse_and_reject_the_old_git_aliases_section() {
+        let config: DotConfig = ron::from_str(
+            r#"DotConfig(symlinks: [], copies: [], dependencies: [], commands: [
+                Command(program: "git", args: ["config", "--global", "alias.st", "status"]),
+                Command(program: "true"),
+            ])"#,
+        )
+        .unwrap();
+        assert_eq!(config.commands[0].program, "git");
+        assert_eq!(
+            config.commands[0].args,
+            ["config", "--global", "alias.st", "status"]
+        );
+        assert!(config.commands[1].args.is_empty());
+        assert!(
+            ron::from_str::<DotConfig>(
+                r#"DotConfig(symlinks: [], copies: [], dependencies: [],
+                    git_aliases: [GitAlias(name: "st", command: "status")])"#,
+            )
+            .is_err()
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn commands_run_with_arguments_and_report_failures() {
+        let s = Sandbox::new();
+        let marker = s.path("has space");
+        let touch = || ProgramCommand {
+            program: "touch".into(),
+            args: vec![marker.to_str().unwrap().into()],
+        };
+        assert_eq!(run_commands(vec![touch()], true), 0);
+        assert!(!marker.exists());
+        let missing = ProgramCommand {
+            program: "dotconfig-nonexistent-command".into(),
+            args: vec![],
+        };
+        assert_eq!(run_commands(vec![missing, touch()], false), 1);
+        assert!(marker.exists());
     }
 
     #[test]
