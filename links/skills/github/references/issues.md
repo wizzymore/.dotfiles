@@ -18,7 +18,7 @@ else
     if _hermes_env="${HERMES_HOME:-$HOME/.hermes}/.env"; [ -f "$_hermes_env" ] && grep -q "^GITHUB_TOKEN=" "$_hermes_env"; then
       GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" "$_hermes_env" | head -1 | cut -d= -f2 | tr -d '\n\r')
     elif grep -q "github.com" ~/.git-credentials 2>/dev/null; then
-      GITHUB_TOKEN=$(python3 "$HOME/.codex/skills/github/scripts/git-credential-token.py")
+      GITHUB_TOKEN=$(python3 "$HOME/.claude/skills/github/scripts/git-credential-token.py")
     fi
   fi
 fi

@@ -9,3 +9,7 @@ Imported from the Hermes Agent bundled GitHub skill.
 - License declared by upstream: MIT
 
 The skill definition and its `references/`, `scripts/`, and `templates/` were copied from that commit.
+
+## Local changes
+
+- Helper script paths point at `$HOME/.claude/skills/github/scripts/`, where `dotconfig.ron` links this skill for Claude Code, instead of the upstream install location.

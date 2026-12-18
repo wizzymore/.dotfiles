@@ -6,7 +6,7 @@ All requests need: `-H "Authorization: token $GITHUB_TOKEN"`
 
 Use the `gh-env.sh` helper to set `$GITHUB_TOKEN`, `$GH_OWNER`, `$GH_REPO` automatically:
 ```bash
-source "$HOME/.codex/skills/github/scripts/gh-env.sh"
+source "$HOME/.claude/skills/github/scripts/gh-env.sh"
 ```
 
 ## Repositories

@@ -2,7 +2,7 @@
 # GitHub environment detection helper for the GitHub skill.
 #
 # Usage (via terminal tool):
-#   source "$HOME/.codex/skills/github/scripts/gh-env.sh"
+#   source "$HOME/.claude/skills/github/scripts/gh-env.sh"
 #
 # After sourcing, these variables are set:
 #   GH_AUTH_METHOD  - "gh", "curl", or "none"

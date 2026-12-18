@@ -82,10 +82,24 @@ DotConfig(
             ),
         ),
         Location(
-            from: "links/skills",
+            from: "links/skills/dotconfig-import-config",
             to: Os(
-                macos: "%HOME%/.codex/skills",
-                linux: "%HOME%/.codex/skills",
+                macos: "%HOME%/.claude/skills/dotconfig-import-config",
+                linux: "%HOME%/.claude/skills/dotconfig-import-config",
+            ),
+        ),
+        Location(
+            from: "links/skills/dotconfig-maintenance",
+            to: Os(
+                macos: "%HOME%/.claude/skills/dotconfig-maintenance",
+                linux: "%HOME%/.claude/skills/dotconfig-maintenance",
+            ),
+        ),
+        Location(
+            from: "links/skills/github",
+            to: Os(
+                macos: "%HOME%/.claude/skills/github",
+                linux: "%HOME%/.claude/skills/github",
             ),
         ),
         Location(

@@ -18,7 +18,7 @@ else
     if _hermes_env="${HERMES_HOME:-$HOME/.hermes}/.env"; [ -f "$_hermes_env" ] && grep -q "^GITHUB_TOKEN=" "$_hermes_env"; then
       GITHUB_TOKEN=$(grep "^GITHUB_TOKEN=" "$_hermes_env" | head -1 | cut -d= -f2 | tr -d '\n\r')
     elif grep -q "github.com" ~/.git-credentials 2>/dev/null; then
-      GITHUB_TOKEN=$(python3 "$HOME/.codex/skills/github/scripts/git-credential-token.py")
+      GITHUB_TOKEN=$(python3 "$HOME/.claude/skills/github/scripts/git-credential-token.py")
     fi
   fi
 fi
@@ -322,7 +322,7 @@ When the user asks you to "review PR #N", "look at this PR", or gives you a PR U
 ### Step 1: Set up environment
 
 ```bash
-source "$HOME/.codex/skills/github/scripts/gh-env.sh"
+source "$HOME/.claude/skills/github/scripts/gh-env.sh"
 # Or run the inline setup block from the top of this skill
 ```
 
