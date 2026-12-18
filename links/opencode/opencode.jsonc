@@ -11,6 +11,12 @@
       "ploi": {
         "type": "remote",
         "url": "https://ploi.io/api/mcp"
+      },
+      // Official Sentry MCP. Authenticates via OAuth in the browser, so no
+      // token lives in this file.
+      "sentry": {
+        "type": "remote",
+        "url": "https://mcp.sentry.dev/mcp"
       }
     }
   },
