@@ -1,6 +1,6 @@
 #!/bin/sh
 # First run on a new macOS or Linux machine: install Rust, dotconfig, and just.
-# Afterwards use `just install` and `just`.
+# Afterwards use `just` to reinstall dotconfig and `dotconfig` to apply setup.
 set -eu
 
 cd "$(dirname "$0")"
@@ -14,4 +14,4 @@ cargo install --path . --locked
 cargo clean --release
 command -v just >/dev/null 2>&1 || cargo install just
 
-echo "Bootstrap complete. Open a new shell, review 'dotconfig --dry-run', then run 'just'."
+echo "Bootstrap complete. Open a new shell, review 'dotconfig --dry-run', then run 'dotconfig'."

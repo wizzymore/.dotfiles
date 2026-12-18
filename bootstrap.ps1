@@ -1,6 +1,6 @@
 # First run on a new Windows machine: install Rust, dotconfig, and just.
 # Run with: powershell -ExecutionPolicy Bypass -File bootstrap.ps1
-# Afterwards use `just install` and `just`.
+# Afterwards use `just` to reinstall dotconfig and `dotconfig` to apply setup.
 $ErrorActionPreference = 'Stop'
 
 Set-Location $PSScriptRoot
@@ -22,4 +22,4 @@ Invoke-Checked cargo install --path . --locked
 Invoke-Checked cargo clean --release
 if (-not (Get-Command just -ErrorAction SilentlyContinue)) { Invoke-Checked cargo install just }
 
-Write-Host "Bootstrap complete. Open a new terminal, review 'dotconfig --dry-run', then run 'just'."
+Write-Host "Bootstrap complete. Open a new terminal, review 'dotconfig --dry-run', then run 'dotconfig'."
