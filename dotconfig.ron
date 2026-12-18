@@ -300,11 +300,6 @@ DotConfig(
             windows: true,
         ),
         Bash(
-            name: "codex",
-            command: "curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh",
-            check: Binary("codex"),
-        ),
-        Bash(
             name: "claude",
             command: "curl -fsSL https://claude.ai/install.sh | bash",
             check: Binary("claude"),
