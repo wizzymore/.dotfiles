@@ -299,6 +299,11 @@ DotConfig(
             git: None,
             windows: true,
         ),
+        Cargo(
+            name: "just",
+            git: None,
+            windows: true,
+        ),
         Bash(
             name: "claude",
             command: "curl -fsSL https://claude.ai/install.sh | bash",

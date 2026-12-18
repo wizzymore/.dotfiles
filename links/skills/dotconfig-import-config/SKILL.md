@@ -23,9 +23,9 @@ Use this procedure to add or repair a managed application configuration. It reli
 
 ## Procedure
 
-1. Locate the repository in the workspace or at `~/.dotfiles`; read `AGENTS.md` and relevant README guidance. The executable is `dotconfig` even if the user calls it dotlink or dotfiles.
+1. Locate the repository in the workspace or at `~/.dotfiles`; read `AGENTS.md`. The executable is `dotconfig` even if the user calls it dotlink or dotfiles.
 2. Inspect the installed app's config and official documentation if paths, formats, config layers, or export behavior are uncertain. Separate curated settings and GUI overrides from caches, history, and runtime state. For Noctalia, follow [references/noctalia.md](references/noctalia.md).
-3. Check `dotconfig --help` and the relevant source before relying on a potentially stale binary. Build with `make install` only if needed. Do not run `make`; it applies the full machine configuration.
+3. Check `dotconfig --help` and the relevant source before relying on a potentially stale binary. Build with `just install` only if needed. Do not run bare `just`; it applies the full machine configuration.
 4. Preview the exact import, inspect its output, and only then perform the authorized operation:
 
    `terminal(command="dotconfig link /absolute/path/to/app-config --dry-run")`
