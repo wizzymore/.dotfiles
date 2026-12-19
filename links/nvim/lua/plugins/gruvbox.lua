@@ -19,6 +19,9 @@ return {
         BlinkCmpKind = { fg = "#a89984" },
         BlinkCmpDoc = { link = "Normal" },
         BlinkCmpDocBorder = { fg = "#665c54" },
+        -- Let the empty middle of the status bar use the editor background
+        -- (see lualine.lua).
+        StatusLine = { bg = "NONE" },
       },
     },
   },
