@@ -1237,6 +1237,37 @@ mod tests {
         }
     }
 
+    /// Top-level keys of the Claude Code settings that may differ between the
+    /// Windows and Linux files; every other setting must be kept in sync.
+    const CLAUDE_PLATFORM_KEYS: &[&str] = &["hooks"];
+
+    #[test]
+    fn claude_settings_match_outside_platform_keys() {
+        let read = |name: &str| -> serde_json::Map<String, serde_json::Value> {
+            let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("links/claude")
+                .join(name);
+            let text = fs::read_to_string(&path).unwrap();
+            let mut map: serde_json::Map<_, _> = serde_json::from_str(&text).unwrap();
+            map.retain(|key, _| !CLAUDE_PLATFORM_KEYS.contains(&key.as_str()));
+            map
+        };
+        let linux = read("settings.linux.json");
+        let windows = read("settings.windows.json");
+        let mut keys: Vec<_> = linux.keys().chain(windows.keys()).collect();
+        keys.sort();
+        keys.dedup();
+        let differing: Vec<_> = keys
+            .into_iter()
+            .filter(|key| linux.get(*key) != windows.get(*key))
+            .collect();
+        assert!(
+            differing.is_empty(),
+            "links/claude/settings.linux.json and settings.windows.json differ in {differing:?}; \
+             sync shared settings, or add a platform-only key to CLAUDE_PLATFORM_KEYS"
+        );
+    }
+
     #[cfg(unix)]
     #[test]
     fn importing_directory_registers_link_and_can_repair_existing_link() {

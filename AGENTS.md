@@ -32,6 +32,10 @@ The binary embeds its default `dotconfig.ron` path from the build repository. Mo
 
 Each `Bash` dependency names exactly one `check`, either `check: Binary("name")` for a program on `PATH` or `check: Directory("path")` for a path that may use supported placeholders. The command is skipped when that one target exists. Do not reintroduce parallel optional fields; a single required choice prevents a dependency from being skipped by an unrelated match. `Bash` dependencies are skipped on Windows; use `Winget(name: "...", id: "Publisher.Package")` for Windows packages, which installs silently with `winget install --exact` unless `winget list` already finds that exact id, and is skipped on other platforms.
 
+## Claude Code Settings
+
+Claude Code settings have one file per platform: `links/claude/settings.linux.json` (linked on Linux and macOS) and `links/claude/settings.windows.json` (linked on Windows). Only the top-level keys listed in `CLAUDE_PLATFORM_KEYS` in `dotconfig.rs` (currently `hooks`, which hold platform-specific paths and shells) may differ. Any other change, whether made by hand or written by Claude Code itself (`/config`, plugins, theme, model settings), is common: always apply it to both files in the same commit. When a new setting is genuinely platform-only, add its key to `CLAUDE_PLATFORM_KEYS` instead. `cargo test --locked` fails while the two files drift apart. Integrations such as herdr write their hook into the active settings file; keep their exact command text so a reinstall recognizes the existing hook instead of adding a duplicate.
+
 ## Agent Skills
 
 - `links/skills/dotconfig-import-config/SKILL.md` covers importing application settings, including Noctalia's GUI export workflow.
