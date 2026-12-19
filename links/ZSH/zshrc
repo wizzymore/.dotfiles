@@ -51,7 +51,11 @@ esac
 export PHPRC="$HOME/.local/share/yerd/php-cli.ini"
 # <<< yerd PATH <<<
 
-  export ODIN_ROOT=/usr/lib/odin
+  if [[ -d $HOME/.local/share/odin ]]; then
+    export ODIN_ROOT=$HOME/.local/share/odin
+  else
+    export ODIN_ROOT=/usr/lib/odin
+  fi
   export PATH="$HOME/.config/emacs/bin:$PATH"
 fi
 
