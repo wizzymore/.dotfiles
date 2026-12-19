@@ -3,6 +3,14 @@
 return {
   "saghen/blink.cmp",
   opts = {
+    -- Up/Down move through the command-line menu when it is open and browse
+    -- history otherwise.
+    cmdline = {
+      keymap = {
+        ["<Down>"] = { "select_next", "fallback" },
+        ["<Up>"] = { "select_prev", "fallback" },
+      },
+    },
     completion = {
       menu = {
         border = "single",
@@ -10,11 +18,17 @@ return {
         draw = {
           padding = { 2, 1 },
           gap = 3,
-          columns = {
-            { "label" },
-            { "kind_icon", "kind", gap = 1 },
-            { "signature" },
-          },
+          -- Command-line items are all "Property", so show only their names.
+          columns = function(ctx)
+            if ctx.mode == "cmdline" then
+              return { { "label" } }
+            end
+            return {
+              { "label" },
+              { "kind_icon", "kind", gap = 1 },
+              { "signature" },
+            }
+          end,
           components = {
             -- The label alone; its signature moves to its own column.
             label = {
