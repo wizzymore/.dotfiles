@@ -7,6 +7,22 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "wsl_connections": [
+    {
+      "distro_name": "Ubuntu-24.04",
+      "user": null,
+      "projects": [
+        {
+          "paths": [
+            "/home/cristianbilu/.dotfiles"
+          ]
+        }
+      ]
+    }
+  ],
+  "session": {
+    "trust_all_worktrees": true
+  },
   "cli_default_open_behavior": "existing_window",
   "context_servers": {
     "yerd": {
@@ -62,9 +78,19 @@
     "model_parameters": [],
   },
   "agent_servers": {
-    "codex-acp": {
-      "type": "registry",
-    },
+    "claude-acp": {
+      "default_config_options": {
+        "model": "default"
+      },
+      "favorite_config_option_values": {
+        "model": [
+          "default",
+          "opus",
+          "fable"
+        ]
+      },
+      "type": "registry"
+    }
   },
   "project_panel": {
     "dock": "left",
