@@ -103,20 +103,20 @@ DotConfig(
             ),
         ),
         Location(
-            from: "links/claude/settings.linux.json",
+            from: "links/private/claude/settings.linux.json",
             to: Os(
                 macos: "%HOME%/.claude/settings.json",
                 linux: "%HOME%/.claude/settings.json",
             ),
         ),
         Location(
-            from: "links/claude/settings.windows.json",
+            from: "links/private/claude/settings.windows.json",
             to: Os(
                 windows: "%HOME%/.claude/settings.json",
             ),
         ),
         Location(
-            from: "links/claude/statusline.sh",
+            from: "links/private/claude/statusline.sh",
             to: Os(
                 macos: "%HOME%/.claude/statusline.sh",
                 linux: "%HOME%/.claude/statusline.sh",
@@ -124,7 +124,15 @@ DotConfig(
             ),
         ),
         Location(
-            from: "links/claude/themes/ubuntu-aubergine.json",
+            from: "links/private/claude/keybindings.json",
+            to: Os(
+                macos: "%HOME%/.claude/keybindings.json",
+                linux: "%HOME%/.claude/keybindings.json",
+                windows: "%HOME%/.claude/keybindings.json",
+            ),
+        ),
+        Location(
+            from: "links/private/claude/themes/ubuntu-aubergine.json",
             to: Os(
                 macos: "%HOME%/.claude/themes/ubuntu-aubergine.json",
                 linux: "%HOME%/.claude/themes/ubuntu-aubergine.json",
@@ -132,7 +140,7 @@ DotConfig(
             ),
         ),
         Location(
-            from: "links/claude/themes/gruvbox-dark.json",
+            from: "links/private/claude/themes/gruvbox-dark.json",
             to: Os(
                 macos: "%HOME%/.claude/themes/gruvbox-dark.json",
                 linux: "%HOME%/.claude/themes/gruvbox-dark.json",

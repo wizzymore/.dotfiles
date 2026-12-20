@@ -1245,7 +1245,7 @@ mod tests {
     fn claude_settings_match_outside_platform_keys() {
         let read = |name: &str| -> serde_json::Map<String, serde_json::Value> {
             let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("links/claude")
+                .join("links/private/claude")
                 .join(name);
             let text = fs::read_to_string(&path).unwrap();
             let mut map: serde_json::Map<_, _> = serde_json::from_str(&text).unwrap();
@@ -1263,7 +1263,7 @@ mod tests {
             .collect();
         assert!(
             differing.is_empty(),
-            "links/claude/settings.linux.json and settings.windows.json differ in {differing:?}; \
+            "links/private/claude/settings.linux.json and settings.windows.json differ in {differing:?}; \
              sync shared settings, or add a platform-only key to CLAUDE_PLATFORM_KEYS"
         );
     }
