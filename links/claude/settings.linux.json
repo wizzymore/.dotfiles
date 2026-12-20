@@ -38,5 +38,5 @@
       "effortLevel": "medium"
     }
   },
-  "theme": "auto"
+  "theme": "custom:gruvbox-dark"
 }

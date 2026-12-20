@@ -132,6 +132,14 @@ DotConfig(
             ),
         ),
         Location(
+            from: "links/claude/themes/gruvbox-dark.json",
+            to: Os(
+                macos: "%HOME%/.claude/themes/gruvbox-dark.json",
+                linux: "%HOME%/.claude/themes/gruvbox-dark.json",
+                windows: "%HOME%/.claude/themes/gruvbox-dark.json",
+            ),
+        ),
+        Location(
             from: "links/.tmux.conf",
             to: Os(
                 macos: "%HOME%/.tmux.conf",

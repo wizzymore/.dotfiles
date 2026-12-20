@@ -40,24 +40,36 @@ get "$input" rate_limits "$nested"; limits=$REPLY
 get "$limits" five_hour "$flat"; get "$REPLY" used_percentage "$num"; five=$REPLY
 get "$limits" seven_day "$flat"; get "$REPLY" used_percentage "$num"; week=$REPLY
 
-dim=$'\e[2m'; reset=$'\e[0m'; cyan=$'\e[36m'; magenta=$'\e[35m'
+# Soft truecolor palette (Catppuccin Macchiato), like Codex's muted pastels.
+rgb() { REPLY=$'\e[38;2;'"$1;$2;$3m"; }
+reset=$'\e[0m'
+rgb 110 115 141; dim=$REPLY      # overlay: labels and separators
+rgb 202 211 245; text=$REPLY     # model name
+rgb 138 173 244; cyan=$REPLY     # repo
+rgb 198 160 246; magenta=$REPLY  # branch
+rgb 166 218 149; ok=$REPLY       # green
+rgb 238 212 159; warn=$REPLY     # yellow
+rgb 245 169 127; hot=$REPLY      # peach
+rgb 237 135 150; bad=$REPLY      # red
+rgb 125 196 228; cool=$REPLY     # sapphire
+sep=" $dim·$reset "
 
 # pct <value>: REPLY = colored "N%" used, or "--"
 pct() {
-  local v=${1%.*} c=$'\e[32m'
+  local v=${1%.*} c=$ok
   [ -z "$v" ] && { REPLY=--; return; }
-  [ "$v" -ge 50 ] && c=$'\e[33m'
-  [ "$v" -ge 80 ] && c=$'\e[31m'
+  [ "$v" -ge 50 ] && c=$warn
+  [ "$v" -ge 80 ] && c=$bad
   REPLY="$c$v%$reset"
 }
 
 # left <used>: REPLY = colored "N% left", or "--"
 left() {
-  local v=${1%.*} c=$'\e[32m'
+  local v=${1%.*} c=$ok
   [ -z "$v" ] && { REPLY=--; return; }
   v=$((100 - v)); [ "$v" -lt 0 ] && v=0
-  [ "$v" -le 50 ] && c=$'\e[33m'
-  [ "$v" -le 20 ] && c=$'\e[31m'
+  [ "$v" -le 50 ] && c=$warn
+  [ "$v" -le 20 ] && c=$bad
   REPLY="$c$v% left$reset"
 }
 
@@ -71,27 +83,28 @@ if [ -n "$dir" ] && info=$(git -C "$dir" --no-optional-locks rev-parse --path-fo
   repo=${common##*/}
   [ -z "$repo" ] && repo=${top##*/}
   [ "$branch" = HEAD ] && branch=$(git -C "$dir" --no-optional-locks rev-parse --short HEAD 2>/dev/null)
-  git_part="$cyan$repo$reset$dim:$reset$magenta$branch$reset $dim|$reset "
+  git_part="$cyan$repo$reset$dim:$reset$magenta$branch$reset$sep"
 elif [ -n "$dir" ] && top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null); then
   # No commits yet: HEAD does not resolve, but the branch name is known.
   branch=$(git -C "$dir" --no-optional-locks branch --show-current 2>/dev/null)
-  git_part="$cyan${top##*/}$reset$dim:$reset$magenta$branch$reset $dim|$reset "
+  git_part="$cyan${top##*/}$reset$dim:$reset$magenta$branch$reset$sep"
 fi
 
 model=${model:-Claude}
 case $effort in
-  low) ec=$'\e[34m' ;;          # blue
-  medium) ec=$'\e[32m' ;;       # green
-  high) ec=$'\e[33m' ;;         # yellow
-  xhigh) ec=$'\e[38;5;208m' ;;  # orange
-  max) ec=$'\e[1;31m' ;;        # bold red
+  low) ec=$cool ;;
+  medium) ec=$ok ;;
+  high) ec=$warn ;;
+  xhigh) ec=$hot ;;
+  max) ec=$'\e[1m'$bad ;;
   *) ec=$dim ;;
 esac
+model="$text$model$reset"
 [ -n "$effort" ] && model="$model $ec$effort$reset"
 
 pct "$ctx"; ctx_s=$REPLY
 left "$five"; five_s=$REPLY
 left "$week"; week_s=$REPLY
-printf '%s%s %s|%s ctx %s %s|%s 5h %s %s|%s wk %s' \
-  "$git_part" "$model" "$dim" "$reset" "$ctx_s" \
-  "$dim" "$reset" "$five_s" "$dim" "$reset" "$week_s"
+printf '%s%s%s%sctx%s %s%s%s5h%s %s%s%swk%s %s' \
+  "$git_part" "$model" "$sep" "$dim" "$reset" "$ctx_s" \
+  "$sep" "$dim" "$reset" "$five_s" "$sep" "$dim" "$reset" "$week_s"
