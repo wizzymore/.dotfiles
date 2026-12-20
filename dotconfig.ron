@@ -96,6 +96,13 @@ DotConfig(
             ),
         ),
         Location(
+            from: "links/skills/later",
+            to: Os(
+                macos: "%HOME%/.claude/skills/later",
+                linux: "%HOME%/.claude/skills/later",
+            ),
+        ),
+        Location(
             from: "links/skills/github",
             to: Os(
                 macos: "%HOME%/.claude/skills/github",

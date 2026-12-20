@@ -41,6 +41,7 @@ Claude Code settings have one file per platform: `links/private/claude/settings.
 - `links/skills/dotconfig-import-config/SKILL.md` covers importing application settings, including Noctalia's GUI export workflow.
 - `links/skills/dotconfig-maintenance/SKILL.md` covers changes to the Rust installer, CLI, RON schema, and build behavior.
 - `links/skills/github/SKILL.md` covers GitHub work through the `gh` CLI.
+- `links/skills/later/SKILL.md` adds `/later <message>`: a message typed while Claude works that waits until the turn ends instead of steering it.
 - Each skill in `links/skills/` is linked to `%HOME%/.claude/skills/<name>` on Linux and macOS by its own `dotconfig.ron` entry, leaving Claude Code's account-synced skills in `~/.claude/skills/synced` untouched; add an entry when adding a skill. Edit the repository sources; if Hermes copies exist under `$HERMES_HOME/skills/`, refresh them too.
 
 ## Style and Naming
