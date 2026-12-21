@@ -1238,8 +1238,15 @@ mod tests {
     }
 
     /// Top-level keys of the Claude Code settings that may differ between the
-    /// Windows and Linux files; every other setting must be kept in sync.
+    /// per-OS files; every other setting must be kept in sync.
     const CLAUDE_PLATFORM_KEYS: &[&str] = &["hooks"];
+
+    /// The per-OS Claude Code settings files in links/private/claude.
+    const CLAUDE_SETTINGS_FILES: &[&str] = &[
+        "settings.linux.json",
+        "settings.mac.json",
+        "settings.windows.json",
+    ];
 
     #[test]
     fn claude_settings_match_outside_platform_keys() {
@@ -1252,20 +1259,23 @@ mod tests {
             map.retain(|key, _| !CLAUDE_PLATFORM_KEYS.contains(&key.as_str()));
             map
         };
-        let linux = read("settings.linux.json");
-        let windows = read("settings.windows.json");
-        let mut keys: Vec<_> = linux.keys().chain(windows.keys()).collect();
-        keys.sort();
-        keys.dedup();
-        let differing: Vec<_> = keys
-            .into_iter()
-            .filter(|key| linux.get(*key) != windows.get(*key))
-            .collect();
-        assert!(
-            differing.is_empty(),
-            "links/private/claude/settings.linux.json and settings.windows.json differ in {differing:?}; \
-             sync shared settings, or add a platform-only key to CLAUDE_PLATFORM_KEYS"
-        );
+        let (first, rest) = CLAUDE_SETTINGS_FILES.split_first().unwrap();
+        let base = read(first);
+        for name in rest {
+            let other = read(name);
+            let mut keys: Vec<_> = base.keys().chain(other.keys()).collect();
+            keys.sort();
+            keys.dedup();
+            let differing: Vec<_> = keys
+                .into_iter()
+                .filter(|key| base.get(*key) != other.get(*key))
+                .collect();
+            assert!(
+                differing.is_empty(),
+                "links/private/claude/{first} and {name} differ in {differing:?}; \
+                 sync shared settings, or add a platform-only key to CLAUDE_PLATFORM_KEYS"
+            );
+        }
     }
 
     #[cfg(unix)]

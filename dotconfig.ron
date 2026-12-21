@@ -110,9 +110,14 @@ DotConfig(
             ),
         ),
         Location(
-            from: "links/private/claude/settings.linux.json",
+            from: "links/private/claude/settings.mac.json",
             to: Os(
                 macos: "%HOME%/.claude/settings.json",
+            ),
+        ),
+        Location(
+            from: "links/private/claude/settings.linux.json",
+            to: Os(
                 linux: "%HOME%/.claude/settings.json",
             ),
         ),
