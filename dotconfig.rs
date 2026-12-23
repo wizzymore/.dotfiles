@@ -1219,7 +1219,15 @@ mod tests {
     impl Sandbox {
         fn new() -> Self {
             static NEXT: AtomicUsize = AtomicUsize::new(0);
-            let path = env::temp_dir().join(format!(
+            // The macOS temp directory is behind a symlink (/var -> /private/var),
+            // while the installer compares resolved paths. Windows is left alone
+            // because canonicalize returns `\\?\` paths there.
+            let temp = if cfg!(windows) {
+                env::temp_dir()
+            } else {
+                fs::canonicalize(env::temp_dir()).unwrap()
+            };
+            let path = temp.join(format!(
                 "dotconfig-test-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
