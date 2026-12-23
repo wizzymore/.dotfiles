@@ -10,3 +10,6 @@ __pycache__/
 
 # Backups left by installers (e.g. yerd)
 *.yerd.bak
+
+# Built-in skills Codex writes through ~/.codex/skills
+/links/skills/.system/
