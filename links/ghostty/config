@@ -1,4 +1,5 @@
-font-family = Departure Mono
+#font-family = Departure Mono
+font-family = JetbrainsMono Nerd Font
 font-size = 12
 theme = noctalia
 font-thicken = true
